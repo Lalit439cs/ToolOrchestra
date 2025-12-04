@@ -24,6 +24,7 @@ import subprocess
 from openai import OpenAI
 import random
 from typing import List, Tuple, Dict, Any, Optional
+from copy import deepcopy
 
 KEYS_DIR = 'keys'
 if not os.path.isdir(KEYS_DIR):
@@ -288,30 +289,51 @@ def get_openai_client(model):
     )
     return client
 
-def get_llm_response(model,messages,temperature=1.0,return_raw_response=False,tools=None,show_messages=False,model_type=None,max_length=1024,model_config=None,model_config_idx=0,model_config_path=None,payload=None,**kwargs):
+def get_llm_response(model,messages,temperature=1.0,return_raw_response=False,tools=None,show_messages=False,model_type=None,max_length=1024,max_completion_tokens=None,model_config=None,model_config_idx=0,model_config_path=None,payload=None,**kwargs):
     if isinstance(messages,str):
         messages = [{'role': 'user','content': messages}]
+    
+    # Use max_completion_tokens if provided, otherwise use max_length
+    if max_completion_tokens is None:
+        max_completion_tokens = max_length
+    
     if model in ['o3','o3-mini','gpt-4o','o3-high','gpt-5','gpt-5-mini','gpt-4.1','gpt-4o-mini']:
-        if max_length==1024:
-            max_length = 40000
+        if max_completion_tokens==1024:
+            max_completion_tokens = 40000
         if model in ['gpt-4.1','gpt-4o-mini']:
-            max_length = 8000
+            max_completion_tokens = 8000
+        
+        # Reasoning models (o3, gpt-5) don't support custom temperature
+        reasoning_models = ['o3','o3-mini','o3-high','gpt-5','gpt-5-mini']
+        supports_custom_temp = model not in reasoning_models
+        
         openai_client = get_openai_client(model=model)
         answer = ''
         while answer=='':
             try:
-                chat_completion = openai_client.chat.completions.create(
-                    model=model,
-                    messages=messages,
-                    temperature=temperature,
-                    tools=tools,
-                    max_completion_tokens=max_length
-                )
+                # Build API parameters
+                api_params = {
+                    "model": model,
+                    "messages": messages,
+                    "max_completion_tokens": max_completion_tokens
+                }
+                
+                # Only add temperature for models that support it
+                if supports_custom_temp:
+                    api_params["temperature"] = temperature
+                
+                # Add tools if provided
+                if tools:
+                    api_params["tools"] = tools
+                
+                chat_completion = openai_client.chat.completions.create(**api_params)
+                
                 if return_raw_response:
                     answer = chat_completion
                 else:
                     answer = chat_completion.choices[0].message.content
             except Exception as error:
+                print(f"Error calling {model}: {error}")
                 time.sleep(60)
         return answer
     elif model_type=='nv/dev':

@@ -1,0 +1,232 @@
+```
+{
+    "clients": {
+        "CLNT001": {  // client_ref
+            "client_ref": "CLNT001",
+            "identity": {
+                "given": "...",
+                "family": "...",
+                "dob": "..."  // YYYY-MM-DD
+            },
+            "residency": {
+                "line_one": "...",
+                "line_two": "...",
+                "municipality": "...",
+                "nation": "...",
+                "province": "...",
+                "postal_code": "..."
+            },
+            "contact": {
+                "email": "...",
+                "phone": "..."
+            },
+            "kyc": {
+                "status": "...",  // pending, verified, rejected
+                "verified_at": "..."  // ISO-8601
+            },
+            "accounts": {
+                "ACCT100": {  // account_ref
+                    "account_ref": "ACCT100",
+                    "kind": "...",  // checking, savings, credit_card, brokerage
+                    "currency": "...",
+                    "account_no": "...",
+                    "iban": "...",
+                    "routing_no": "...",
+                    "available_balance": ...,
+                    "current_balance": ...
+                },
+                "ACCT200": {
+                    "account_ref": "ACCT200",
+                    "kind": "...",
+                    "currency": "...",
+                    "account_no": "...",
+                    "iban": "...",
+                    "routing_no": "...",
+                    "available_balance": ...,
+                    "current_balance": ...
+                }
+            },
+            "linked_beneficiaries": [
+                "BEN0001",
+                "BEN0002"
+            ],
+            "consent_flags": {
+                "marketing": "...",  // true or false
+                "data_sharing": "...",  // true or false
+                "sms_alerts": "..."  // true or false
+            },
+            "relationship_notes": [
+                "..."
+            ]
+        }
+    },
+    "transactions": {
+        "TXN0001": {  // transaction_ref
+            "transaction_ref": "TXN0001",
+            "client_ref": "...",
+            "account_ref": "...",
+            "kind": "...",  // transfer, card_purchase, wire, ach, atm_withdrawal, fee, interest
+            "direction": "...",  // debit or credit (from the account's perspective)
+            "currency": "...",
+            "amount": ...,
+            "fx": {
+                "source_currency": "...",
+                "target_currency": "...",
+                "rate": ...
+            },
+            "initiated_at": "...",  // ISO-8601
+            "posted_at": "...",  // ISO-8601
+            "status": "...",  // pending, posted, failed, reversed
+            "narrative": "...",
+            "counterparty": {
+                "type": "...",  // beneficiary, merchant, internal
+                "beneficiary_ref": "...",
+                "merchant": {
+                    "name": "...",
+                    "mcc": "...",
+                    "location": {
+                        "municipality": "...",
+                        "nation": "..."
+                    }
+                },
+                "details": {
+                    "name": "...",
+                    "bank_id": "...",
+                    "account_no": "..."
+                }
+            },
+            "entry_legs": [
+                {
+                    "account_ref": "...",
+                    "direction": "...",  // debit or credit
+                    "amount": ...,
+                    "currency": "..."
+                }
+            ],
+            "fees": [
+                {
+                    "kind": "...",  // network_fee, service_fee, overdraft_fee
+                    "amount": ...,
+                    "currency": "..."
+                }
+            ],
+            "auth": {
+                "method": "...",  // chip, contactless, online, ach
+                "approval_code": "...",
+                "card_last4": "..."
+            },
+            "attachments": [
+                "..."  // receipt/doc URLs or IDs
+            ]
+        }
+    },
+    "loans": {
+        "LOAN001": {  // loan_ref
+            "loan_ref": "LOAN001",
+            "borrower_ref": "...",  // client_ref
+            "kind": "...",  // mortgage, personal, auto, student, credit_line
+            "currency": "...",
+            "principal_original": ...,
+            "principal_outstanding": ...,
+            "interest": {
+                "rate": ...,
+                "type": "...",  // fixed, variable
+                "index": "...",  // e.g., SOFR, PRIME
+                "margin": ...
+            },
+            "term_months": ...,
+            "origination": {
+                "date": "...",  // ISO-8601
+                "fees": [
+                    {
+                        "kind": "...",  // origination_fee, underwriting_fee
+                        "amount": ...
+                    }
+                ],
+                "disbursed_to_account_ref": "..."
+            },
+            "disbursements": [
+                {
+                    "date": "...",
+                    "amount": ...,
+                    "account_ref": "...",
+                    "transaction_ref": "..."
+                }
+            ],
+            "repayment_schedule": [
+                {
+                    "due_date": "...",
+                    "principal_due": ...,
+                    "interest_due": ...,
+                    "escrow_due": ...,
+                    "total_due": ...,
+                    "status": "...",  // scheduled, paid, overdue, deferred
+                    "transaction_refs": [
+                        "..."
+                    ]
+                }
+            ],
+            "collateral": [
+                {
+                    "type": "...",  // vehicle, property, cash
+                    "description": "...",
+                    "appraised_value": ...,
+                    "valuation_date": "..."
+                }
+            ],
+            "escrow_account_ref": "...",
+            "covenants": [
+                "..."
+            ],
+            "status": "..."  // active, paid, delinquent, charged_off
+        }
+    },
+    "beneficiaries": {
+        "BEN0001": {  // beneficiary_ref
+            "beneficiary_ref": "BEN0001",
+            "label": "...",  // e.g., "Rent - Landlord"
+            "identity": {
+                "name": "...",
+                "organization": "..."  // true or false
+            },
+            "bank_details": {
+                "bank_name": "...",
+                "swift_bic": "...",
+                "routing_number": "...",
+                "account_number": "...",
+                "iban": "...",
+                "currency": "..."
+            },
+            "address": {
+                "line_one": "...",
+                "line_two": "...",
+                "municipality": "...",
+                "nation": "...",
+                "province": "...",
+                "postal_code": "..."
+            },
+            "contact": {
+                "email": "...",
+                "phone": "..."
+            },
+            "usage": {
+                "allowed_kinds": [
+                    "transfer",
+                    "wire",
+                    "ach"
+                ],
+                "daily_limit": ...,
+                "notes": "..."
+            },
+            "linked_clients": [
+                "CLNT001",
+                "..."
+            ],
+            "verification": {
+                "status": "...",  // unverified, pending, verified
+                "verified_at": "..."
+            }
+        }
+    }
+}
+```
